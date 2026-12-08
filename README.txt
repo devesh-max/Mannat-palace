@@ -1,11 +1,11 @@
-MANNAT PALACE — FIXED CINEMATIC BUILD
+MANNAT PALACE — FINAL FIXED BUILD
 
-IMPORTANT:
-- Do not open index.html by double-clicking it (file://). Browsers block JavaScript ES modules in that mode.
-- Upload index.html and the entire assets/ folder to the ROOT of your GitHub Pages repository.
-- In GitHub: Settings > Pages > Deploy from a branch > main > /(root), then open the Pages URL.
-- The 3D engine, fonts and external 3D models require an internet connection.
+The previous blank-screen issue was caused by GLTFLoader being imported twice. This build removes the duplicate import.
 
-Included locally: Seven optimized Mannat photos in assets/*.webp
+For GitHub Pages:
+1. Extract this ZIP.
+2. Upload index.html and the complete assets folder to the repository ROOT.
+3. In Settings > Pages, select Deploy from a branch, main, /(root).
+4. Open the GitHub Pages URL (not the local file).
 
-This update fixes a duplicate GLTFLoader import that caused a JavaScript syntax error and could stop the page from starting.
+Internet is required for Three.js, Google Fonts and the hosted 3D GLB models. Mobile rendering pixel ratio is capped for smoother performance.

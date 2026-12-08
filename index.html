@@ -59,7 +59,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x27233f);scene.f
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);camera.position.set(0,2.2,16);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdedaff,0x554052,2.6));
 const fillLight=new THREE.DirectionalLight(0xffd9b0,2.4);fillLight.position.set(20,28,18);fillLight.castShadow=innerWidth>700;fillLight.shadow.mapSize.set(1024,1024);scene.add(fillLight);
 const moon=new THREE.DirectionalLight(0xc9c9ff,1.4);moon.position.set(-12,25,10);scene.add(moon);
@@ -151,7 +151,7 @@ addEventListener('pointerup',()=>drag=null);
 function nearest(){let best=null,d=1e9;for(let o of objects){let q=Math.hypot(player.x-o.pos.x,player.z-o.pos.z);if(q<o.dist&&q<d){best=o;d=q}}return best}
 document.querySelector('#interact').onclick=()=>{if(target)target.action()};
 function animate(t){requestAnimationFrame(animate);let dt=Math.min(.04,renderer.info.render.frame?0.016:.016);if(started){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;let len=Math.hypot(f,side)||1;f/=len;side/=len;let speed=.12;player.x+= (Math.sin(player.yaw)*f+Math.cos(player.yaw)*side)*speed*60*dt;player.z+=(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*side)*speed*60*dt;player.x=Math.max(-34,Math.min(34,player.x));player.z=Math.max(-82,Math.min(18,player.z));camera.position.set(player.x,2.1,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;target=nearest();let b=document.querySelector('#interact');b.style.display=target?'block':'none';b.textContent=target?'Explore':'Explore';}
-lanterns.forEach(o=>{o.g.position.y=o.y+Math.sin(t*.0006+o.phase)*.45});uni.position.y=1+Math.sin(t*.002)*.08;uni.rotation.y=Math.sin(t*.0007)*.12;boat.position.x=-5+Math.sin(t*.0004)*1.5;composer.render()}
+lanterns.forEach(o=>{o.g.position.y=o.y+Math.sin(t*.0006+o.phase)*.45});uni.position.y=1+Math.sin(t*.002)*.08;uni.rotation.y=Math.sin(t*.0007)*.12;boat.position.x=-5+Math.sin(t*.0004)*1.5;renderer.render(scene,camera)}
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
