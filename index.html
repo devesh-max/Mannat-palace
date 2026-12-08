@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171329"><title>Mannat Palace — A Fairytale World</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100f20;color:#fff;font-family:'DM Sans',sans-serif;touch-action:none}
+#world{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,9,28,.25),transparent 35%,rgba(8,7,20,.3))}
+.serif{font-family:'Cormorant Garamond',serif;letter-spacing:.04em}
+#intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,rgba(109,77,147,.55),rgba(12,10,28,.94) 70%)}
+.panel{max-width:560px;width:100%;text-align:center;padding:30px 25px;border:1px solid rgba(242,210,160,.35);background:rgba(25,19,45,.68);backdrop-filter:blur(14px);border-radius:24px;box-shadow:0 25px 100px #080612}
+.kicker{font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:#e7c994}
+h1{font:500 clamp(42px,10vw,76px)/.95 'Cormorant Garamond',serif;margin:14px 0;color:#f6dfb5;text-shadow:0 0 28px #b88bcb}
+.panel p{color:#e6dceb;line-height:1.7;font-size:14px}
+button{border:1px solid rgba(255,225,180,.65);background:linear-gradient(135deg,#d7b47d,#9c75a9);color:#21162c;border-radius:999px;padding:13px 23px;font:600 12px 'DM Sans';letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#hud{position:fixed;z-index:3;top:14px;left:14px;right:14px;display:none;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.brand{font:600 22px 'Cormorant Garamond';color:#f4ddb0;text-shadow:0 2px 12px #171027}
+.hint{font-size:10px;color:#f0e5f6;background:#17132d99;border:1px solid #e5ca9a55;padding:8px 11px;border-radius:20px;max-width:170px;text-align:right}
+#joystick{display:none;position:fixed;z-index:5;left:22px;bottom:28px;width:116px;height:116px;border-radius:50%;border:1px solid #f2d8a855;background:#211a3b66;backdrop-filter:blur(5px);touch-action:none}
+#stick{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:linear-gradient(135deg,#f0d6a1,#a77ab4);box-shadow:0 4px 20px #090613}
+#interact{display:none;position:fixed;z-index:5;right:22px;bottom:38px}
+#toast{position:fixed;z-index:6;left:50%;bottom:20px;transform:translateX(-50%);background:#19142ddd;border:1px solid #e5c48a66;border-radius:20px;padding:10px 15px;font-size:12px;color:#f8e8ca;display:none;max-width:85vw;text-align:center}
+#modal{display:none;position:fixed;z-index:9;inset:0;background:#080714c9;backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:18px}
+.modalcard{position:relative;width:min(620px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#2c2144,#151329);border:1px solid #e8c99177;border-radius:22px;padding:24px;box-shadow:0 20px 90px #000}
+.modalcard h2{font:500 36px 'Cormorant Garamond';color:#f5dcae;margin:0 0 12px}
+.modalcard p{font-size:14px;line-height:1.7;color:#eadff0}
+.close{position:absolute;right:14px;top:12px;background:#ffffff15;color:white;border:0;padding:8px 12px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gallery img{width:100%;height:190px;object-fit:cover;border-radius:12px;border:1px solid #e9c88c66}
+#cake{width:210px;max-width:80%;margin:10px auto 18px;display:block}
+#mobiletip{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);font-size:10px;color:#e9d9edaa;white-space:nowrap;pointer-events:none}
+@media(min-width:800px){#joystick{display:none!important}#mobiletip{display:none}}
+@media(max-width:520px){.panel{padding:25px 20px}.gallery img{height:150px}#hud{top:10px;left:10px;right:10px}.brand{font-size:19px}.hint{font-size:9px;max-width:145px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="world"></div><div id="shade"></div>
+<div id="intro"><div class="panel">
+<div class="kicker">A kingdom made with care</div><h1 class="serif">Mannat Palace</h1>
+<p>A cinematic fairytale, waiting beyond these gates.<br>Follow the lanterns, wander through the palace, and discover every corner at your own pace.</p>
+<p style="font:italic 19px 'Cormorant Garamond';color:#f1d9ae">“Somewhere, a thousand lights are waiting for you.”</p>
+<button id="begin">Enter the kingdom</button>
+</div></div>
+<div id="hud"><div class="brand">Mannat Palace</div><div class="hint">Move with the joystick · Look around by dragging · Walk close to glowing objects</div></div>
+<div id="joystick"><div id="stick"></div></div><button id="interact">Explore</button>
+<div id="mobiletip">Drag to look around · Use the left joystick to walk</div><div id="toast"></div>
+<div id="modal"><div class="modalcard"><button class="close" id="close">✕</button><div id="modalcontent"></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+const root=document.querySelector('#world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x27233f);scene.fog=new THREE.FogExp2(0x29233f,.0065);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);camera.position.set(0,2.2,16);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=innerWidth>700;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdedaff,0x554052,2.6));
+const fillLight=new THREE.DirectionalLight(0xffd9b0,2.4);fillLight.position.set(20,28,18);fillLight.castShadow=innerWidth>700;fillLight.shadow.mapSize.set(1024,1024);scene.add(fillLight);
+const moon=new THREE.DirectionalLight(0xc9c9ff,1.4);moon.position.set(-12,25,10);scene.add(moon);
+const warm=new THREE.PointLight(0xffc77b,32,75);warm.position.set(0,9,-15);scene.add(warm);
+const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const gold=mat(0xd6ad70,.4,.55), stone=mat(0x6c587f), pale=mat(0xe8d6c5), roof=mat(0x49345f), dark=mat(0x19162b), grass=mat(0x263b3b), water= new THREE.MeshStandardMaterial({color:0x27395d,roughness:.25,metalness:.25});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240),grass);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;scene.add(floor);
+const lake=new THREE.Mesh(new THREE.CircleGeometry(19,64),water);lake.rotation.x=-Math.PI/2;lake.position.set(0,-.07,-62);scene.add(lake);
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
+function cyl(rt,rb,h,m,x,y,z,n=12){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);scene.add(o);return o}
+function sphere(r,m,x,y,z){let o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(x,y,z);scene.add(o);return o}
+function tree(x,z,s=1){cyl(.2*s,.32*s,2.7*s,mat(0x4a302b),x,1.35*s,z);for(let j=0;j<5;j++){let a=sphere((.8+Math.random()*.35)*s,mat([0x24483f,0x31584a,0x3b604e][j%3]),x+(Math.random()-.5)*.75*s,2.35*s+j*.32*s,z+(Math.random()-.5)*.75*s);a.scale.set(1.05,1.15,.95)}}
+// Cinematic palace asset: detailed textured GLB, CC0 model hosted on Mint CDN
+const gltfLoader=new GLTFLoader();
+const palaceAnchor=new THREE.Group();palaceAnchor.position.set(0,0,-27);scene.add(palaceAnchor);
+let palaceReady=false;
+gltfLoader.load('https://cdn.mint.gg/owned-artifacts/ee70af31d75d194f6d9f98f88ebf9948c8dcbbda76c447c61a57b2319f24db46',g=>{const model=g.scene;model.scale.setScalar(14);model.position.set(0,0,0);model.traverse(o=>{if(o.isMesh){o.castShadow=innerWidth>700;o.receiveShadow=true;if(o.material){o.material.roughness=Math.min(o.material.roughness??.8,.82)}}});palaceAnchor.add(model);palaceReady=true;},undefined,e=>console.warn('Palace model could not load',e));
+// Palace approach, carved plinth and illuminated name sign
+box(35,.7,23,mat(0x796d83),0,-.1,-27);
+const sign=box(12,.75,.3,gold,0,8.5,-14.5);
+function label(text,x,y,z,size=64){let c=document.createElement('canvas');c.width=1024;c.height=180;let ctx=c.getContext('2d');ctx.fillStyle='#f7dfae';ctx.font=`600 ${size}px Georgia`;ctx.textAlign='center';ctx.fillText(text,512,118);let t=new THREE.CanvasTexture(c);let sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(14,2.5,1);sp.position.set(x,y,z);scene.add(sp)}
+label('MANNAT PALACE',0,9.2,-14.2,76);
+// warm palace windows and elegant approach lights
+for(let x=-14;x<=14;x+=3.5){let w=box(1.1,2.2,.12,mat(0xffd18a,.25),x,3.3,-15.4);w.material.emissive=new THREE.Color(0xb87535);w.material.emissiveIntensity=.9;let glow=new THREE.PointLight(0xffc879,.7,5);glow.position.set(x,3.2,-14.8);scene.add(glow)}
+// Additional palace detailing: buttresses, cornices, finials, balustrades and warm sconces.
+for(let side of [-1,1]){for(let i=0;i<6;i++){let x=side*(8+i*.85);cyl(.32,.48,9,stone,x,4.5,-24,12);cyl(.58,.58,.32,gold,x,9.1,-24,12);cyl(0,.18,1.7,gold,x,10.1,-24,8);sphere(.16,gold,x,11,-24)}}
+for(let y of [2,9.8,13.8])box(27,.24,.6,gold,0,y,-19.5);
+for(let x=-12;x<=12;x+=3){let lamp=sphere(.16,mat(0xffc46f,.2),x,4,-19.05);lamp.material.emissive=new THREE.Color(0xffa44c);lamp.material.emissiveIntensity=1.6;let glow=new THREE.PointLight(0xffbd73,1.1,7);glow.position.set(x,4,-18.3);scene.add(glow)}
+// garden paths
+const path=mat(0x806e82);for(let z=0;z>-65;z-=5)box(5,.12,4,path,0,0,z);
+for(let i=0;i<42;i++){let a=i*.47;let x=Math.cos(a)* (8+(i%4)*2),z=-7-Math.abs(Math.sin(a))*65;tree(x,z,.7+(i%3)*.18)}
+// flower clusters
+for(let i=0;i<80;i++){let x=(Math.random()-.5)*48,z=-Math.random()*78;let f=sphere(.16,mat(i%2?0xc18bcf:0xf1c78a),x,.18,z);f.material.emissive=f.material.color;f.material.emissiveIntensity=.45}
+// Detailed brass lantern GLB, cloned as lightweight scene props
+const lanterns=[];let lanternTemplate=null;
+gltfLoader.load('https://cdn.mint.gg/owned-artifacts/c98573f5bfc0d2bfdf9fd21be0597b9dee9978c101238827043fe1638dba7cce',g=>{lanternTemplate=g.scene;for(let i=0;i<16;i++){let x=(Math.random()-.5)*58,y=5+Math.random()*24,z=-8-Math.random()*75;let item=lanternTemplate.clone(true);item.scale.setScalar(.22);item.position.set(x,y,z);item.rotation.y=Math.random()*Math.PI*2;scene.add(item);lanterns.push({g:item,y,phase:Math.random()*6});if(i%8===0){let glow=new THREE.PointLight(0xffba67,.75,7);glow.position.set(x,y,z);scene.add(glow)}}},undefined,e=>console.warn('Lantern model could not load',e));
+// lake boat
+const boat=new THREE.Group();boat.add(box(2.6,.35,4,mat(0x68432e),0,0,0));for(let x of [-1.1,1.1])box(.15,.65,4,gold,x,.3,0);boat.position.set(-5,.15,-62);scene.add(boat);
+for(let i=0;i<16;i++){let x=-15+i*2;let l=sphere(.22,mat(0xffc66e),x,2+Math.sin(i)*.4,-60-(i%3)*3);l.material.emissive=new THREE.Color(0xffa33b);l.material.emissiveIntensity=1.1}
+// Detailed white unicorn GLB messenger
+const uni=new THREE.Group();uni.position.set(-3,0,-10);scene.add(uni);
+gltfLoader.load('https://cdn.mint.gg/owned-artifacts/03b2a18361b658de091e8056d48a09f59660fed1929b16aeb745d5b283740a7d',g=>{const horse=g.scene;horse.scale.setScalar(.95);horse.rotation.y=Math.PI/2;horse.traverse(o=>{if(o.isMesh){o.castShadow=innerWidth>700;o.receiveShadow=true}});uni.add(horse)},undefined,e=>console.warn('Unicorn model could not load',e));
+// cake display outside ballroom side courtyard
+const cakeGroup=new THREE.Group();cakeGroup.add(cyl(1.4,1.4,.35,gold,0,.2,0,32));cakeGroup.add(cyl(1.15,1.15,.8,mat(0xe7c5d9),0,.75,0,32));cakeGroup.add(cyl(.85,.85,.65,mat(0xf5e3ed),0,1.45,0,32));for(let i=0;i<5;i++){let c=cyl(.035,.035,.55,gold,-.5+i*.25,2.05,.15,8);cyl(.06,.06,.08,mat(0xffb75c),-.5+i*.25,2.36,.15,8)}cakeGroup.position.set(10,0,-28);scene.add(cakeGroup);
+ // observatory dome
+let dome=sphere(4,mat(0x64547e,.25,.35),22,7,-49);dome.scale.y=.8;let domeTop=cyl(0,3.3,3,roof,22,10.5,-49,8);
+ // rose garden fountain
+cyl(2.3,2.5,.5,gold,-22,.2,-9,32);cyl(1.1,1.3,1.1,stone,-22,.9,-9,24);sphere(.65,water,-22,1.8,-9);
+for(let i=0;i<12;i++){let a=i*Math.PI/6;let x=-22+Math.cos(a)*4,z=-9+Math.sin(a)*4;tree(x,z,.55);}
+// portrait gallery photo planes as texture cards
+const photoPaths=['assets/mannat_1.webp','assets/mannat_2.webp','assets/mannat_3.webp','assets/mannat_4.webp','assets/mannat_5.webp','assets/mannat_6.webp','assets/mannat_7.webp'];
+const photoMeshes=[];
+const loader=new THREE.TextureLoader();
+photoPaths.forEach((p,i)=>loader.load(p,t=>{t.colorSpace=THREE.SRGBColorSpace;let frame=box(2.2,2.8,.22,gold,-8+(i%4)*5,2.8,-23-Math.floor(i/4)*2.5);let pic=new THREE.Mesh(new THREE.PlaneGeometry(1.85,2.45),new THREE.MeshBasicMaterial({map:t}));pic.position.set(frame.position.x,frame.position.y,frame.position.z+.13);scene.add(pic);photoMeshes.push(pic)}));
+ // layered cinematic atmosphere and fireflies
+for(let i=0;i<135;i++){let p=sphere(.035,mat(0xffdf9c), (Math.random()-.5)*48,.4+Math.random()*7,-Math.random()*76);p.material.emissive=new THREE.Color(0xffc66e);p.material.emissiveIntensity=1.3}
+ // star field
+const stars=new THREE.BufferGeometry(),arr=[];for(let i=0;i<1100;i++){arr.push((Math.random()-.5)*220,Math.random()*75+5,-Math.random()*160)}stars.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0xffe5bd,size:.18,transparent:true,opacity:.8})));
+const player={x:0,z:5,yaw:0,pitch:0};let started=false,move={x:0,y:0},keys={};let target=null;let cakeCut=false,letterSeen=false;
+const objects=[
+{name:'Royal letter',pos:uni.position,dist:5,action:()=>showLetter()},
+{name:'Mannat portrait gallery',pos:new THREE.Vector3(0,2,-23),dist:8,action:()=>showGallery()},
+{name:'Royal cake',pos:new THREE.Vector3(10,1,-28),dist:5,action:()=>showCake()},
+{name:'Lantern lake & boat',pos:new THREE.Vector3(-5,1,-62),dist:7,action:()=>showLantern()},
+{name:'Royal garden',pos:new THREE.Vector3(-22,1,-9),dist:6,action:()=>showGarden()},
+{name:'Star observatory',pos:new THREE.Vector3(22,3,-49),dist:7,action:()=>showStars()}
+];
+function modal(content){document.querySelector('#modalcontent').innerHTML=content;document.querySelector('#modal').style.display='flex'}
+function showLetter(){letterSeen=true;modal(`<div class="kicker">A letter delivered by royal messenger</div><h2>To the lovely Mannat,</h2><p>Welcome to your own little kingdom. Every lantern, every quiet corner and every little detail has been placed here with care. Take your time, wander wherever you like, and let this world remind you how special you are.</p><p style="font:italic 21px 'Cormorant Garamond';color:#f4d8a7">With a thousand lights and a little bit of magic.</p><p style="text-align:right;color:#e6c88f">— Your royal welcome</p>`)}
+function showGallery(){modal(`<div class="kicker">The palace portrait gallery</div><h2>Every frame, a favourite memory</h2><div class="gallery">${photoPaths.map(p=>`<img src="${p}" loading="lazy">`).join('')}</div><p>Some moments deserve a place in the palace.</p>`)}
+function showCake(){modal(`<div class="kicker">A little celebration</div><h2>The royal cake</h2><svg id="cake" viewBox="0 0 240 190"><ellipse cx="120" cy="160" rx="95" ry="17" fill="#d9b47b"/><path d="M38 105 Q120 85 202 105 L192 155 Q120 177 48 155Z" fill="#d7a9c8"/><ellipse cx="120" cy="105" rx="82" ry="22" fill="#f5e5ed"/><path d="M65 70 Q120 54 175 70 L169 111 Q120 127 71 111Z" fill="#f2d8e6"/><ellipse cx="120" cy="70" rx="55" ry="17" fill="#fff0f5"/><g fill="#f5c66f"><path d="M86 63v-27h5v27M117 61V29h5v32M148 63V37h5v26"/></g><g fill="#ffdc8b"><ellipse cx="88" cy="34" rx="4" ry="7"/><ellipse cx="119" cy="26" rx="4" ry="7"/><ellipse cx="150" cy="34" rx="4" ry="7"/></g><text x="120" y="143" text-anchor="middle" font-size="16" fill="#6a4266">Mannat</text></svg><p>Make a wish, then cut your cake.</p><button id="cutcake">Cut the cake</button><p id="cakeword" style="color:#f2d6a4"></p>`);document.querySelector('#cutcake').onclick=()=>{document.querySelector('#cakeword').textContent='The candles glow, the lanterns rise — this little celebration is yours.';toast('A little celebration for Mannat ✨');burst()}}
+function showLantern(){modal(`<div class="kicker">By the water, beneath a thousand lights</div><h2>The Lantern Lake</h2><p>The boat waits beside the shore. Imagine the whole sky filling with warm golden lights, each one carrying a wish for a beautiful day and a brighter tomorrow.</p><button id="release">Release lanterns</button><p id="lanternword"></p>`);document.querySelector('#release').onclick=()=>{for(let i=0;i<18;i++){let y=5+Math.random()*10,x=(Math.random()-.5)*28,z=-55-Math.random()*28;if(lanternTemplate){let g=lanternTemplate.clone(true);g.scale.setScalar(.22);g.position.set(x,y,z);scene.add(g);lanterns.push({g,y,phase:Math.random()*6})}else{let g=sphere(.2,mat(0xffc56e),x,y,z);g.material.emissive=new THREE.Color(0xffa43c);g.material.emissiveIntensity=1.2;lanterns.push({g,y,phase:Math.random()*6})}}document.querySelector('#lanternword').textContent='Look up. The whole kingdom is glowing for you.';burst()}}
+function showGarden(){modal(`<div class="kicker">A quiet corner of the kingdom</div><h2>The Royal Garden</h2><p>Follow the flower-lined paths, listen to the fountain and take a quiet moment beneath the lantern trees. The prettiest places are sometimes the ones you find slowly.</p>`)}
+function showStars(){modal(`<div class="kicker">Above the palace rooftops</div><h2>The Star Observatory</h2><p>A little observatory beneath the night sky. A whole universe of tiny lights, and one person who makes this world feel brighter.</p>`)}
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>el.style.display='none',2600)}
+function burst(){for(let i=0;i<70;i++){let s=sphere(.06,mat([0xffd27e,0xc99add,0xffe9d0][i%3]),(Math.random()-.5)*16,5+Math.random()*15,-24-Math.random()*18);setTimeout(()=>scene.remove(s),2200)}}
+document.querySelector('#close').onclick=()=>document.querySelector('#modal').style.display='none';
+document.querySelector('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.style.display='none'});
+document.querySelector('#begin').onclick=()=>{started=true;document.querySelector('#intro').style.display='none';document.querySelector('#hud').style.display='flex';if(innerWidth<800)document.querySelector('#joystick').style.display='block';toast('The royal messenger is waiting near the garden. Let the world finish loading for its first reveal.');};
+const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick');let joyId=null;
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(35,len);if(len){move.x=dx/len*m/35;move.y=dy/len*m/35}stick.style.transform=`translate(${move.x*35}px,${move.y*35}px)`}
+function joyEnd(){joyId=null;move.x=move.y=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}});
+renderer.domElement.addEventListener('pointermove',e=>{if(drag){player.yaw-=(e.clientX-drag.x)*.004;player.pitch=Math.max(-.35,Math.min(.35,player.pitch+(e.clientY-drag.y)*.002));drag={x:e.clientX,y:e.clientY}}});
+addEventListener('pointerup',()=>drag=null);
+function nearest(){let best=null,d=1e9;for(let o of objects){let q=Math.hypot(player.x-o.pos.x,player.z-o.pos.z);if(q<o.dist&&q<d){best=o;d=q}}return best}
+document.querySelector('#interact').onclick=()=>{if(target)target.action()};
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(.04,renderer.info.render.frame?0.016:.016);if(started){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x;let len=Math.hypot(f,side)||1;f/=len;side/=len;let speed=.12;player.x+= (Math.sin(player.yaw)*f+Math.cos(player.yaw)*side)*speed*60*dt;player.z+=(-Math.cos(player.yaw)*f+Math.sin(player.yaw)*side)*speed*60*dt;player.x=Math.max(-34,Math.min(34,player.x));player.z=Math.max(-82,Math.min(18,player.z));camera.position.set(player.x,2.1,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;target=nearest();let b=document.querySelector('#interact');b.style.display=target?'block':'none';b.textContent=target?'Explore':'Explore';}
+lanterns.forEach(o=>{o.g.position.y=o.y+Math.sin(t*.0006+o.phase)*.45});uni.position.y=1+Math.sin(t*.002)*.08;uni.rotation.y=Math.sin(t*.0007)*.12;boat.position.x=-5+Math.sin(t*.0004)*1.5;composer.render()}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
